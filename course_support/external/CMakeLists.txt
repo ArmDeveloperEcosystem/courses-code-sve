@@ -14,6 +14,7 @@ include(ExternalProject)
 set(EXTERNAL_PROJECT_CMAKE_ARGS
       -DCMAKE_CXX_COMPILER:PATH=${CMAKE_CXX_COMPILER}
       -DCMAKE_BUILD_TYPE:STRING=Release
+      -DCMAKE_INSTALL_LIBDIR=lib
       -DCMAKE_INSTALL_PREFIX:PATH=${CMAKE_INSTALL_PREFIX})
 
 # Add 'googletest' as an external project, that will be cloned with git,
