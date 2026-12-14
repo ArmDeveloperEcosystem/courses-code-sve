@@ -216,17 +216,15 @@ IndicesTy SCI::get_sve() noexcept {
 #endif // __ARM_FEATURE_SVE
 
 #ifdef __ARM_FEATURE_SVE2
-// Build the repeated structural-character needle table used by MATCH. The table
-// is intentionally full-vector-sized enough for any SVE vector length.
-static constexpr array<uint8_t, 256> make_structural_chars() noexcept {
-    constexpr auto chars =
-        std::to_array<uint8_t>({'{', '[', '}', ']', ',', ':'});
-    array<uint8_t, 256> needles{};
-    for (size_t i = 0; i < 256; ++i)
-        needles[i] = chars[i % chars.size()];
-    return needles;
-}
-static const auto structural_chars = make_structural_chars();
+// Define the repeated structural-character needle table used by MATCH.
+static constexpr array<uint8_t, 16> structural_chars{
+    // clang-format off
+    '{', '[', '}', ']', ',', ':',
+    '{', '[', '}', ']', ',', ':',
+    '{', '[', '}', ']',
+    // clang-format on
+};
+
 
 // Emit structural byte positions directly when quotes cannot affect state.
 static INLINE void sve2_emit_structural_lanes(IndicesTy &result,
@@ -298,7 +296,7 @@ IndicesTy SCI::get_sve2() noexcept {
     }
 
     const auto structural_needles =
-        svld1_u8(svptrue_b8(), structural_chars.data());
+        svld1rq_u8(svptrue_b8(), structural_chars.data());
     const auto quote_needles = svdup_n_u8(static_cast<uint8_t>('"'));
     const auto *data = reinterpret_cast<const uint8_t *>(json.data());
     const auto *const end = data + json.size();
@@ -418,7 +416,7 @@ IndicesTy SCI::get_sve2p2() noexcept {
     }
 
     const auto structural_needles =
-        svld1_u8(svptrue_b8(), structural_chars.data());
+        svld1rq_u8(svptrue_b8(), structural_chars.data());
     const auto quote_needles = svdup_n_u8(static_cast<uint8_t>('"'));
     const auto *data = reinterpret_cast<const uint8_t *>(json.data());
     const auto *const end = data + json.size();
