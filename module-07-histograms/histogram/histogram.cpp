@@ -116,33 +116,37 @@ void calc_histogram_sve(uint32_t *histogram, const T *records,
                         uint32_t num_records) {
     const auto n = static_cast<uint64_t>(num_records);
     const uint64_t vl = svcntw();
+    const uint64_t tail_start = n - n % vl;
+    const svbool_t pg = svptrue_b32();
 
     // Max SVE vector length is 2048 bits, so max 32-bit lane count is 64.
     alignas(64) uint32_t idx_buf[64];
 
-    for (uint64_t i = 0; i < n; i += vl) {
-        svbool_t pg = svwhilelt_b32(i, n);
+    for (uint64_t i = 0; i < tail_start; i += vl) {
         svuint32_t idx = load<T>(pg, &records[i]);
 
-        const uint64_t lanes = svcntp_b32(svptrue_b32(), pg);
         const auto first_idx = static_cast<uint32_t>(records[i]);
         svuint32_t contiguous_idx = svindex_u32(first_idx, 1);
-        svbool_t is_contiguous = svcmpeq_u32(pg, idx, contiguous_idx);
-        if (svcntp_b32(pg, is_contiguous) == lanes) {
+        svbool_t mismatch = svcmpne_u32(pg, idx, contiguous_idx);
+        if (!svptest_any(pg, mismatch)) {
             update_unique_indices(histogram, pg, idx);
             continue;
         }
 
         svst1_u32(pg, idx_buf, idx);
 
-        if (has_duplicate_indices(idx_buf, lanes)) {
-            for (uint64_t lane = 0; lane < lanes; ++lane) {
+        if (has_duplicate_indices(idx_buf, vl)) {
+            for (uint64_t lane = 0; lane < vl; ++lane) {
                 histogram[idx_buf[lane]] += 1;
             }
             continue;
         }
 
         update_unique_indices(histogram, pg, idx);
+    }
+
+    for (uint64_t i = tail_start; i < n; ++i) {
+        histogram[records[i]] += 1;
     }
 }
 
@@ -151,22 +155,22 @@ void calc_histogram_sve_scalar_update(uint32_t *histogram, const T *records,
                                       uint32_t num_records) {
     const auto n = static_cast<uint64_t>(num_records);
     const uint64_t vl = svcntw();
+    const uint64_t tail_start = n - n % vl;
+    const svbool_t pg = svptrue_b32();
 
     // Max SVE vector length is 2048 bits, so max 32-bit lane count is 64.
     alignas(64) uint32_t idx_buf[64];
 
-    for (uint64_t i = 0; i < n; i += vl) {
-        svbool_t pg = svwhilelt_b32(i, n);
+    for (uint64_t i = 0; i < tail_start; i += vl) {
         svuint32_t idx = load<T>(pg, &records[i]);
 
-        const uint64_t lanes = svcntp_b32(svptrue_b32(), pg);
         const auto first_idx = static_cast<uint32_t>(records[i]);
         svuint32_t contiguous_idx = svindex_u32(first_idx, 1);
-        svbool_t is_contiguous = svcmpeq_u32(pg, idx, contiguous_idx);
-        if (svcntp_b32(pg, is_contiguous) == lanes) {
+        svbool_t mismatch = svcmpne_u32(pg, idx, contiguous_idx);
+        if (!svptest_any(pg, mismatch)) {
             // Avoid spilling indices for the benchmark's common contiguous
             // chunks; scalar stores beat SVE gather/scatter here.
-            for (uint64_t lane = 0; lane < lanes; ++lane) {
+            for (uint64_t lane = 0; lane < vl; ++lane) {
                 histogram[first_idx + lane] += 1;
             }
             continue;
@@ -174,9 +178,13 @@ void calc_histogram_sve_scalar_update(uint32_t *histogram, const T *records,
 
         svst1_u32(pg, idx_buf, idx);
 
-        for (uint64_t lane = 0; lane < lanes; ++lane) {
+        for (uint64_t lane = 0; lane < vl; ++lane) {
             histogram[idx_buf[lane]] += 1;
         }
+    }
+
+    for (uint64_t i = tail_start; i < n; ++i) {
+        histogram[records[i]] += 1;
     }
 }
 
