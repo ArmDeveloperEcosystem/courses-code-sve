@@ -80,7 +80,7 @@ size_t strlenSVESimdLoops(const char *s) {
 
     size_t index = 0;
     const size_t alignment = 16 - (reinterpret_cast<uintptr_t>(bytes) % 16);
-    loaded = svwhilele_b8(static_cast<uint64_t>(0),
+    loaded = svwhilelt_b8(static_cast<uint64_t>(0),
                           static_cast<uint64_t>(alignment));
     data = svld1_u8(loaded, bytes);
     zeros = svcmpeq_n_u8(loaded, data, 0);
