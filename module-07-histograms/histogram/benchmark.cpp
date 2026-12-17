@@ -37,7 +37,6 @@ template <ValidSVEType T> void histogram_scalar(benchmark::State &state) {
         benchmark::DoNotOptimize(histogram.data());
     }
 
-    state.SetComplexityN(state.range(0));
 }
 
 template <ValidSVEType T>
@@ -62,34 +61,27 @@ void histogram_scalar_variable_bin(benchmark::State &state) {
         benchmark::DoNotOptimize(histogram.data());
     }
 
-    state.SetComplexityN(state.range(0));
 }
 
 BENCHMARK(histogram_scalar<uint8_t>)
     ->RangeMultiplier(4)
-    ->Range((1 << 8), (1 << 18))
-    ->Complexity(benchmark::oN);
+    ->Range((1 << 8), (1 << 18));
 BENCHMARK(histogram_scalar<uint16_t>)
     ->RangeMultiplier(4)
-    ->Range((1 << 8), (1 << 18))
-    ->Complexity(benchmark::oN);
+    ->Range((1 << 8), (1 << 18));
 BENCHMARK(histogram_scalar<uint32_t>)
     ->RangeMultiplier(4)
-    ->Range((1 << 8), (1 << 18))
-    ->Complexity(benchmark::oN);
+    ->Range((1 << 8), (1 << 18));
 
 BENCHMARK(histogram_scalar_variable_bin<uint8_t>)
     ->RangeMultiplier(4)
-    ->Range((1 << 8), (1 << 18))
-    ->Complexity(benchmark::oN);
+    ->Range((1 << 8), (1 << 18));
 BENCHMARK(histogram_scalar_variable_bin<uint16_t>)
     ->RangeMultiplier(4)
-    ->Range((1 << 8), (1 << 18))
-    ->Complexity(benchmark::oN);
+    ->Range((1 << 8), (1 << 18));
 BENCHMARK(histogram_scalar_variable_bin<uint32_t>)
     ->RangeMultiplier(4)
-    ->Range((1 << 8), (1 << 18))
-    ->Complexity(benchmark::oN);
+    ->Range((1 << 8), (1 << 18));
 
 #ifdef __ARM_FEATURE_SVE2
 template <ValidSVEType T> void histogram_sve2(benchmark::State &state) {
@@ -112,7 +104,6 @@ template <ValidSVEType T> void histogram_sve2(benchmark::State &state) {
                                           data.size());
         benchmark::DoNotOptimize(histogram.data());
     }
-    state.SetComplexityN(state.range(0));
 }
 
 template <ValidSVEType T>
@@ -136,7 +127,6 @@ void histogram_sve2_unrolled(benchmark::State &state) {
                                                    data.data(), data.size());
         benchmark::DoNotOptimize(histogram.data());
     }
-    state.SetComplexityN(state.range(0));
 }
 
 template <ValidSVEType T>
@@ -163,7 +153,6 @@ void histogram_sve2_variable_bin(benchmark::State &state) {
                                           data.size(), bin_size);
         benchmark::DoNotOptimize(histogram.data());
     }
-    state.SetComplexityN(state.range(0));
 }
 
 template <ValidSVEType T>
@@ -190,60 +179,47 @@ void histogram_sve2_unrolled_variable_bin(benchmark::State &state) {
             histogram.data(), data.data(), data.size(), bin_size);
         benchmark::DoNotOptimize(histogram.data());
     }
-    state.SetComplexityN(state.range(0));
 }
 
 BENCHMARK(histogram_sve2<uint8_t>)
     ->RangeMultiplier(4)
-    ->Range((1 << 8), (1 << 18))
-    ->Complexity(benchmark::oN);
+    ->Range((1 << 8), (1 << 18));
 BENCHMARK(histogram_sve2<uint16_t>)
     ->RangeMultiplier(4)
-    ->Range((1 << 8), (1 << 18))
-    ->Complexity(benchmark::oN);
+    ->Range((1 << 8), (1 << 18));
 BENCHMARK(histogram_sve2<uint32_t>)
     ->RangeMultiplier(4)
-    ->Range((1 << 8), (1 << 18))
-    ->Complexity(benchmark::oN);
+    ->Range((1 << 8), (1 << 18));
 
 BENCHMARK(histogram_sve2_variable_bin<uint8_t>)
     ->RangeMultiplier(4)
-    ->Range((1 << 8), (1 << 18))
-    ->Complexity(benchmark::oN);
+    ->Range((1 << 8), (1 << 18));
 BENCHMARK(histogram_sve2_variable_bin<uint16_t>)
     ->RangeMultiplier(4)
-    ->Range((1 << 8), (1 << 18))
-    ->Complexity(benchmark::oN);
+    ->Range((1 << 8), (1 << 18));
 BENCHMARK(histogram_sve2_variable_bin<uint32_t>)
     ->RangeMultiplier(4)
-    ->Range((1 << 8), (1 << 18))
-    ->Complexity(benchmark::oN);
+    ->Range((1 << 8), (1 << 18));
 
 BENCHMARK(histogram_sve2_unrolled<uint8_t>)
     ->RangeMultiplier(4)
-    ->Range((1 << 8), (1 << 18))
-    ->Complexity(benchmark::oN);
+    ->Range((1 << 8), (1 << 18));
 BENCHMARK(histogram_sve2_unrolled<uint16_t>)
     ->RangeMultiplier(4)
-    ->Range((1 << 8), (1 << 18))
-    ->Complexity(benchmark::oN);
+    ->Range((1 << 8), (1 << 18));
 BENCHMARK(histogram_sve2_unrolled<uint32_t>)
     ->RangeMultiplier(4)
-    ->Range((1 << 8), (1 << 18))
-    ->Complexity(benchmark::oN);
+    ->Range((1 << 8), (1 << 18));
 
 BENCHMARK(histogram_sve2_unrolled_variable_bin<uint8_t>)
     ->RangeMultiplier(4)
-    ->Range((1 << 8), (1 << 18))
-    ->Complexity(benchmark::oN);
+    ->Range((1 << 8), (1 << 18));
 BENCHMARK(histogram_sve2_unrolled_variable_bin<uint16_t>)
     ->RangeMultiplier(4)
-    ->Range((1 << 8), (1 << 18))
-    ->Complexity(benchmark::oN);
+    ->Range((1 << 8), (1 << 18));
 BENCHMARK(histogram_sve2_unrolled_variable_bin<uint32_t>)
     ->RangeMultiplier(4)
-    ->Range((1 << 8), (1 << 18))
-    ->Complexity(benchmark::oN);
+    ->Range((1 << 8), (1 << 18));
 #endif
 
 #ifdef __ARM_FEATURE_SVE
@@ -267,7 +243,6 @@ template <ValidSVEType T> void histogram_sve(benchmark::State &state) {
                                          data.size());
         benchmark::DoNotOptimize(histogram.data());
     }
-    state.SetComplexityN(state.range(0));
 }
 
 template <ValidSVEType T>
@@ -291,35 +266,28 @@ void histogram_sve_scalar_update(benchmark::State &state) {
             histogram.data(), data.data(), data.size());
         benchmark::DoNotOptimize(histogram.data());
     }
-    state.SetComplexityN(state.range(0));
 }
 
 /*
 BENCHMARK(histogram_sve<uint8_t>)
     ->RangeMultiplier(4)
-    ->Range((1 << 8), (1 << 18))
-    ->Complexity(benchmark::oN);
+    ->Range((1 << 8), (1 << 18));
 BENCHMARK(histogram_sve<uint16_t>)
     ->RangeMultiplier(4)
-    ->Range((1 << 8), (1 << 18))
-    ->Complexity(benchmark::oN);
+    ->Range((1 << 8), (1 << 18));
 BENCHMARK(histogram_sve<uint32_t>)
     ->RangeMultiplier(4)
-    ->Range((1 << 8), (1 << 18))
-    ->Complexity(benchmark::oN);
+    ->Range((1 << 8), (1 << 18));
 */
 
 BENCHMARK(histogram_sve_scalar_update<uint8_t>)
     ->RangeMultiplier(4)
-    ->Range((1 << 8), (1 << 18))
-    ->Complexity(benchmark::oN);
+    ->Range((1 << 8), (1 << 18));
 BENCHMARK(histogram_sve_scalar_update<uint16_t>)
     ->RangeMultiplier(4)
-    ->Range((1 << 8), (1 << 18))
-    ->Complexity(benchmark::oN);
+    ->Range((1 << 8), (1 << 18));
 BENCHMARK(histogram_sve_scalar_update<uint32_t>)
     ->RangeMultiplier(4)
-    ->Range((1 << 8), (1 << 18))
-    ->Complexity(benchmark::oN);
+    ->Range((1 << 8), (1 << 18));
 
 #endif

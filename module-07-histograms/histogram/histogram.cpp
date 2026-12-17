@@ -204,6 +204,17 @@ template void calc_histogram_sve_scalar_update<uint32_t>(uint32_t *,
 #ifdef __ARM_FEATURE_SVE2
 
 template <ValidSVEType T>
+INLINE svuint32_t load_vnum(svbool_t pred, const T *records, int64_t vnum) {
+    if constexpr (std::same_as<T, uint8_t>) {
+        return svld1ub_vnum_u32(pred, records, vnum);
+    } else if constexpr (std::same_as<T, uint16_t>) {
+        return svld1uh_vnum_u32(pred, records, vnum);
+    } else {
+        return svld1_vnum_u32(pred, records, vnum);
+    }
+}
+
+template <ValidSVEType T>
 INLINE svuint32_t load_binned_indices(svbool_t pred, const T *records,
                                       uint8_t bin_size, uint32_t *idx_buf) {
     svuint32_t idx = load<T>(pred, records);
@@ -233,10 +244,10 @@ void calc_histogram_sve2_unrolled(uint32_t *histogram, const T *records,
         __builtin_prefetch(&records[i + 16 * vl], 0, 0);
         // load (and widen) the raw data (records) into indices vector register,
         // idx_x
-        svuint32_t idx0 = load<T>(pg_all, &records[i]);
-        svuint32_t idx1 = load<T>(pg_all, &records[i + vl]);
-        svuint32_t idx2 = load<T>(pg_all, &records[i + 2 * vl]);
-        svuint32_t idx3 = load<T>(pg_all, &records[i + 3 * vl]);
+        svuint32_t idx0 = load_vnum<T>(pg_all, &records[i], 0);
+        svuint32_t idx1 = load_vnum<T>(pg_all, &records[i], 1);
+        svuint32_t idx2 = load_vnum<T>(pg_all, &records[i], 2);
+        svuint32_t idx3 = load_vnum<T>(pg_all, &records[i], 3);
 
         // Update each vector before gathering counts for the next one so
         // duplicate indices spanning vectors observe the preceding update.
