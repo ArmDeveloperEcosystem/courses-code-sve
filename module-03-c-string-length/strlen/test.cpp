@@ -10,6 +10,11 @@
 #include <string>
 #include <vector>
 
+#ifdef __linux__
+#include <sys/mman.h>
+#include <unistd.h>
+#endif
+
 #include "gtest/gtest.h"
 
 #ifdef __aarch64__
@@ -72,6 +77,26 @@ TEST_P(strlen_implementations_test, HandlesUnalignedStartingAddresses) {
             << "offset " << offset;
     }
 }
+
+#ifdef __linux__
+TEST_P(strlen_implementations_test, HandlesTerminatorBeforeGuardPage) {
+    const size_t page = getpagesize();
+    auto *base = static_cast<char *>(mmap(nullptr, 2 * page, PROT_NONE,
+                                          MAP_PRIVATE | MAP_ANONYMOUS, -1, 0));
+    ASSERT_NE(base, MAP_FAILED);
+    if (mprotect(base, page, PROT_READ | PROT_WRITE) == 0) {
+        char *terminator = base + page - 1;
+        std::fill_n(terminator - 15, 15, 'x');
+        *terminator = '\0';
+        for (size_t length = 0; length < 16; ++length) {
+            expectLength(terminator - length, length);
+        }
+    } else {
+        ADD_FAILURE() << "mprotect failed";
+    }
+    EXPECT_EQ(munmap(base, 2 * page), 0);
+}
+#endif
 
 TEST_P(strlen_implementations_test, HandlesAlignmentAndVectorBoundaries) {
 #ifdef __ARM_FEATURE_SVE
